@@ -391,7 +391,7 @@ class Install extends BaseController
             'upload_image_max_mb'=> '8',
             'upload_video_ext'   => 'mp4,webm,ogg',
             'upload_video_max_mb'=> '30',
-            'captcha_on'         => '1',
+            'captcha_on'         => '0',
             'login_fail_limit'   => '5',
             'login_lock_minutes' => '10',
             'site_doc_note'      => '',
@@ -446,14 +446,14 @@ class Install extends BaseController
         }
 
         $lockFile = root_path('data') . 'install.lock';
-        $lock = json_encode(['installed_at' => $now, 'version' => '1.8.0'], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+        $lock = json_encode(['installed_at' => $now, 'version' => '1.9.0'], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
         if (@file_put_contents($lockFile, $lock) === false) {
             throw new \RuntimeException('无法写入安装锁文件，请检查 data 目录权限');
         }
 
         $this->stage = 'done';
         return [
-            'version'      => '1.8.0',
+            'version'      => '1.9.0',
             'site_name'    => $siteName,
             'admin_user'   => $adminUser,
             'admin_id'     => $adminId,

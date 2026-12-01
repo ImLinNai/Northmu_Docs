@@ -28,7 +28,7 @@ class Login extends BaseController
         $username = trim((string) $this->request->post('username', ''));
         $password = (string) $this->request->post('password', '');
         $captcha = trim((string) $this->request->post('captcha', ''));
-        $captchaOn = sys_setting('captcha_on', '1') === '1';
+        $captchaOn = sys_setting('captcha_on', '0') === '1';
         $geetest = geetest_config();
         $ip = (string) $this->request->ip();
 
@@ -115,7 +115,7 @@ class Login extends BaseController
             'copyright' => sys_setting('site_copyright', '© ' . date('Y') . ' ' . $siteName),
             'error'     => $error,
             'username'  => $username,
-            'captchaOn' => sys_setting('captcha_on', '1') === '1' && !$geetest['ready'],
+            'captchaOn' => sys_setting('captcha_on', '0') === '1' && !$geetest['ready'],
             'geetestReady' => $geetest['ready'],
             'geetestJson' => json_encode(
                 geetest_client_config(),

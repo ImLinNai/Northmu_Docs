@@ -139,5 +139,8 @@ Route::group('admin', function () {
     // 检测更新
     Route::get('update', 'admin.Update/index');
     Route::get('update/check', 'admin.Update/check');
+    Route::post('update/apply', 'admin.Update/apply');
+    Route::get('update/progress', 'admin.Update/progress');
+    Route::post('update/finalize', 'admin.Update/finalize');
     Route::post('update/skip', 'admin.Update/skip');
 })->middleware(\app\middleware\AdminAuth::class);

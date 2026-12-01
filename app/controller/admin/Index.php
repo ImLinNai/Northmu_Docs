@@ -37,11 +37,12 @@ class Index extends Base
             unset($doc);
 
             return [
-                'docCount'   => Db::name('documents')->whereNull('deleted_at')->count(),
-                'catCount'   => Db::name('categories')->count(),
-                'tagCount'   => Db::name('tags')->count(),
-                'totalViews' => (int) Db::name('documents')->whereNull('deleted_at')->sum('views'),
-                'recentDocs' => $recentDocs,
+                'docCount'    => Db::name('documents')->whereNull('deleted_at')->count(),
+                'catCount'    => Db::name('categories')->count(),
+                'tagCount'    => Db::name('tags')->count(),
+                'totalViews'  => (int) Db::name('documents')->whereNull('deleted_at')->sum('views'),
+                'recentDocs'  => $recentDocs,
+                'lastUpdated' => (string) ($recentDocs[0]['updated_at'] ?? ''),
             ];
         });
         if (!is_array($stats)) {
@@ -52,6 +53,7 @@ class Index extends Base
         $tagCount = (int) ($stats['tagCount'] ?? 0);
         $totalViews = (int) ($stats['totalViews'] ?? 0);
         $recentDocs = $stats['recentDocs'] ?? [];
+        $lastUpdated = (string) ($stats['lastUpdated'] ?? '');
 
         try {
             $mysqlVersion = Db::query('SELECT VERSION() AS version')[0]['version'] ?? '-';
@@ -65,6 +67,7 @@ class Index extends Base
             'tagCount'     => $tagCount,
             'totalViews'   => $totalViews,
             'recentDocs'   => $recentDocs,
+            'lastUpdated'  => $lastUpdated,
             'phpVersion'   => PHP_VERSION,
             'mysqlVersion' => $mysqlVersion,
             'tpVersion'    => \think\facade\App::version(),

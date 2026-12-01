@@ -42,6 +42,8 @@ class Service extends Base
             $result = $this->saveBaiduSeo($config, $enabled);
         } elseif ($id === 'geetest') {
             $result = $this->saveGeetest($config, $enabled);
+        } elseif ($id === 'login-captcha') {
+            $result = $this->saveLoginCaptcha($enabled);
         } elseif ($id === 'ai-summary') {
             $result = $this->saveAiSummary($config, $enabled);
         } elseif ($id === 'qq-login') {
@@ -124,10 +126,6 @@ class Service extends Base
         if ($captchaKey === '') {
             $captchaKey = $current['captcha_key'];
         }
-        $product = (string) ($config['product'] ?? $current['product']);
-        if (!in_array($product, ['float', 'popup'], true)) {
-            $product = 'float';
-        }
 
         if ($captchaId !== '' && !preg_match('/^[A-Za-z0-9_-]{8,80}$/', $captchaId)) {
             return ['error' => '验证 ID（Captcha ID）格式不正确，请从极验控制台复制'];
@@ -146,12 +144,21 @@ class Service extends Base
 
         save_setting('service_config_geetest', json_encode([
             'captcha_id' => $captchaId,
-            'product'    => $product,
         ], JSON_UNESCAPED_UNICODE));
         save_setting('geetest_captcha_key', $captchaKey);
         save_setting('service_enabled_geetest', $enabled ? '1' : '0');
 
         return ['snapshot' => $this->statusSnapshot('geetest', $enabled, $captchaId !== '' && $captchaKey !== '')];
+    }
+
+    protected function saveLoginCaptcha(bool $enabled): array
+    {
+        save_setting('captcha_on', $enabled ? '1' : '0');
+
+        return [
+            'snapshot' => $this->statusSnapshot('login-captcha', $enabled, true),
+            'message'  => $enabled ? '登录页已开启图形验证码' : '登录页已关闭图形验证码',
+        ];
     }
 
     protected function saveAiSummary(array $config, bool $enabled): array
@@ -418,6 +425,7 @@ class Service extends Base
         return [
             $this->baiduService(),
             $this->geetestService(),
+            $this->loginCaptchaService(),
             $this->aiSummaryService(),
             $this->suyanService(),
             $this->qqLoginService(),
@@ -477,15 +485,10 @@ class Service extends Base
             'requiresConfig' => true,
             'config'         => [
                 'captcha_id' => $config['captcha_id'],
-                'product'    => $config['product'],
             ],
             'fields'         => [
                 ['name' => 'captcha_id', 'label' => '验证 ID（Captcha ID）', 'type' => 'text', 'placeholder' => '从极验控制台复制 Captcha ID', 'hint' => '用于在页面中初始化验证组件，可公开使用。'],
                 ['name' => 'captcha_key', 'label' => '验证密钥（Captcha Key）', 'type' => 'password', 'placeholder' => '留空则保持已保存的密钥', 'hint' => '仅保存在站点数据库中，用于服务端二次校验，不会输出到页面。'],
-                ['name' => 'product', 'label' => '验证形式', 'type' => 'select', 'options' => [
-                    ['value' => 'float', 'label' => '浮动式（推荐）'],
-                    ['value' => 'popup', 'label' => '弹出式'],
-                ], 'hint' => '浮动式在页面中央展示验证面板，弹出式适用于按钮触发的场景。'],
             ],
             'links'          => [
                 ['label' => '快速接入', 'url' => 'https://docs.geetest.com/gt4/quick_integration_guide'],
@@ -494,6 +497,27 @@ class Service extends Base
             ],
             'status'         => $status,
             'statusLabel'    => $labels[$status],
+        ];
+    }
+
+    protected function loginCaptchaService(): array
+    {
+        $enabled = sys_setting('captcha_on', '0') === '1';
+
+        return [
+            'id'             => 'login-captcha',
+            'name'           => '图形验证码',
+            'tag'            => '登录保护',
+            'desc'           => '登录页展示随机字符图形验证码，用于抵御脚本撞库与暴力破解；启用极验行为验证后将优先使用行为验证。',
+            'icon'           => '/static/img/service-captcha.svg',
+            'enabled'        => $enabled,
+            'configured'     => true,
+            'requiresConfig' => false,
+            'config'         => [],
+            'fields'         => [],
+            'links'          => [],
+            'status'         => $enabled ? 'running' : 'disabled',
+            'statusLabel'    => $enabled ? '运行中' : '未启用',
         ];
     }
 

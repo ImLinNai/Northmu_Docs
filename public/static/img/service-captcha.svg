@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="图形验证码">
+  <rect width="64" height="64" rx="14" fill="#eef2ff"/>
+  <path d="M32 9.5 49 16v13.6c0 10.9-6.8 19.1-17 23.2-10.2-4.1-17-12.3-17-23.2V16z" fill="#4f6ef7"/>
+  <g fill="#fff">
+    <circle cx="25.5" cy="25.5" r="2.7"/>
+    <circle cx="38.5" cy="25.5" r="2.7"/>
+    <circle cx="25.5" cy="34.5" r="2.7"/>
+    <circle cx="38.5" cy="34.5" r="2.7"/>
+    <circle cx="25.5" cy="43.5" r="2.7"/>
+    <circle cx="38.5" cy="43.5" r="2.7"/>
+  </g>
+</svg>

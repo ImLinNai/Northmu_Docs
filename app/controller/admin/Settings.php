@@ -31,7 +31,6 @@ class Settings extends Base
             'memorial_scope'      => 'all',
             'memorial_start'      => '',
             'memorial_end'        => '',
-            'captcha_on'          => '1',
             'login_fail_limit'    => '5',
             'login_lock_minutes'  => '10',
             'admin_session_hours' => '24',
@@ -125,7 +124,6 @@ class Settings extends Base
         $memorialEndRaw = trim((string) $this->request->post('memorial_end', ''));
         $memorialStart = '';
         $memorialEnd = '';
-        $captchaOn = (int) $this->request->post('captcha_on', 0) === 1 ? '1' : '0';
         $failLimit = (int) $this->request->post('login_fail_limit', 5);
         $lockMinutes = (int) $this->request->post('login_lock_minutes', 10);
         $sessionHours = (int) $this->request->post('admin_session_hours', 24);
@@ -328,7 +326,6 @@ class Settings extends Base
             'memorial_scope'      => $memorialScope,
             'memorial_start'      => $memorialStart,
             'memorial_end'        => $memorialEnd,
-            'captcha_on'          => $captchaOn,
             'login_fail_limit'    => (string) $failLimit,
             'login_lock_minutes'  => (string) $lockMinutes,
             'admin_session_hours' => (string) $sessionHours,

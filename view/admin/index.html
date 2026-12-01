@@ -1,184 +1,175 @@
 {include file="common/header" /}
 
-<div class="nm-hero mb-3">
-    <span class="nm-hero-eyebrow"><i class="ti ti-sparkles"></i> {$siteName} 管理后台</span>
-    <h2 class="nm-hero-title">{$siteName}</h2>
-    <p class="nm-hero-desc">在这里维护文档、分类、标签与站点外观。所有内容修改后立即生效，并会自动刷新前台缓存。</p>
-    <div class="nm-hero-actions">
-        <a href="/admin/documents/create" class="btn btn-light">
-            <i class="ti ti-file-plus me-1"></i>新建文档
-        </a>
-        <a href="/admin/appearance" class="btn btn-outline-light">
-            <i class="ti ti-brush me-1"></i>自定义前台
-        </a>
-        <a href="/" target="_blank" rel="noopener" class="btn btn-outline-light">
-            <i class="ti ti-external-link me-1"></i>访问站点
-        </a>
-    </div>
-</div>
-
-<div class="nm-stat-grid">
-    <a href="/admin/documents" class="nm-stat nm-stat-sky">
-        <div class="nm-stat-top">
-            <span class="nm-stat-label">文档总数</span>
-            <span class="nm-stat-icon"><i class="ti ti-file-text"></i></span>
+<div class="nm-dash">
+    <div class="nm-dash-head">
+        <div class="nm-dash-head-main">
+            <h2 class="nm-dash-title">站点概览</h2>
+            <p class="nm-dash-sub">内容运营、访问数据与系统环境一览</p>
         </div>
-        <div class="nm-stat-value">{$docCount}</div>
-        <div class="nm-stat-foot">全部已创建文档</div>
-    </a>
-    <a href="/admin/categories" class="nm-stat nm-stat-mint">
-        <div class="nm-stat-top">
-            <span class="nm-stat-label">分类总数</span>
-            <span class="nm-stat-icon"><i class="ti ti-folders"></i></span>
-        </div>
-        <div class="nm-stat-value">{$catCount}</div>
-        <div class="nm-stat-foot">含多级子分类</div>
-    </a>
-    <a href="/admin/tags" class="nm-stat nm-stat-violet">
-        <div class="nm-stat-top">
-            <span class="nm-stat-label">标签总数</span>
-            <span class="nm-stat-icon"><i class="ti ti-tags"></i></span>
-        </div>
-        <div class="nm-stat-value">{$tagCount}</div>
-        <div class="nm-stat-foot">用于主题聚合与筛选</div>
-    </a>
-    <div class="nm-stat nm-stat-amber">
-        <div class="nm-stat-top">
-            <span class="nm-stat-label">累计阅读</span>
-            <span class="nm-stat-icon"><i class="ti ti-eye"></i></span>
-        </div>
-        <div class="nm-stat-value">{$totalViews}</div>
-        <div class="nm-stat-foot">所有文档阅读量合计</div>
-    </div>
-</div>
-
-<div class="row g-3">
-    <div class="col-lg-8">
-        <div class="card h-100">
-            <div class="card-header">
-                <h3 class="card-title"><i class="ti ti-history"></i>最近更新</h3>
-                <div class="card-actions">
-                    <a href="/admin/documents" class="btn btn-sm btn-outline-secondary">全部文档</a>
-                </div>
-            </div>
-            {if $recentDocs}
-            <div class="table-responsive">
-                <table class="table table-vcenter">
-                    <thead>
-                        <tr>
-                            <th>文档</th>
-                            <th class="w-1">分类</th>
-                            <th class="w-1">状态</th>
-                            <th class="w-1">可见性</th>
-                            <th class="w-1 text-end">更新时间</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {volist name="recentDocs" id="doc"}
-                        <tr>
-                            <td>
-                                <a href="/admin/documents/edit/{$doc.id}" class="nm-cell-title">{$doc.title}</a>
-                                <div class="nm-cell-sub"><i class="ti ti-eye me-1"></i>{$doc.views} 次阅读</div>
-                            </td>
-                            <td class="text-secondary text-nowrap">{$doc.category_name}</td>
-                            <td>
-                                {if $doc.status == 1}
-                                <span class="badge bg-green-lt">已发布</span>
-                                {else /}
-                                <span class="badge bg-secondary-lt">草稿</span>
-                                {/if}
-                            </td>
-                            <td>
-                                <span class="badge {$doc.visibility_class}">{$doc.visibility_label}</span>
-                            </td>
-                            <td class="text-end text-secondary small text-nowrap">{$doc.updated_at}</td>
-                        </tr>
-                        {/volist}
-                    </tbody>
-                </table>
-            </div>
-            {else /}
-            <div class="card-body">
-                <div class="nm-empty">
-                    <span class="nm-empty-icon"><i class="ti ti-file-off"></i></span>
-                    <div class="nm-empty-title">暂无文档</div>
-                    <div class="nm-empty-desc">创建第一篇文档后，这里会展示最近的更新记录。</div>
-                    <a href="/admin/documents/create" class="btn btn-primary">
-                        <i class="ti ti-plus me-1"></i>新建文档
-                    </a>
-                </div>
-            </div>
+        <div class="nm-dash-head-side">
+            <span class="nm-dash-live"><span class="nm-dash-live-dot"></span>运行正常</span>
+            {if $lastUpdated}
+            <span class="nm-dash-updated"><i class="ti ti-refresh"></i>更新于 {$lastUpdated}</span>
             {/if}
+            <span class="nm-dash-head-actions">
+                <a href="/admin/documents/create" class="btn btn-primary btn-sm"><i class="ti ti-plus me-1"></i>新建文档</a>
+                <a href="/admin/appearance" class="btn btn-outline-secondary btn-sm"><i class="ti ti-brush me-1"></i>自定义前台</a>
+            </span>
         </div>
     </div>
-    <div class="col-lg-4">
-        <div class="card mb-3">
-            <div class="card-header">
-                <h3 class="card-title"><i class="ti ti-bolt"></i>快捷操作</h3>
-            </div>
-            <div class="card-body">
-                <div class="nm-quick-grid">
-                    <a href="/admin/documents/create" class="nm-quick-item">
-                        <span class="nm-section-icon"><i class="ti ti-file-plus"></i></span>
-                        <span>
-                            <span class="nm-quick-item-title d-block">新建文档</span>
-                            <span class="nm-quick-item-desc d-block">编写并发布内容</span>
-                        </span>
-                    </a>
-                    <a href="/admin/categories" class="nm-quick-item">
-                        <span class="nm-section-icon"><i class="ti ti-folder-plus"></i></span>
-                        <span>
-                            <span class="nm-quick-item-title d-block">管理分类</span>
-                            <span class="nm-quick-item-desc d-block">维护多级目录</span>
-                        </span>
-                    </a>
-                    <a href="/admin/attachments" class="nm-quick-item">
-                        <span class="nm-section-icon"><i class="ti ti-paperclip"></i></span>
-                        <span>
-                            <span class="nm-quick-item-title d-block">附件管理</span>
-                            <span class="nm-quick-item-desc d-block">查看与清理文件</span>
-                        </span>
-                    </a>
-                    <a href="/admin/backup" class="nm-quick-item">
-                        <span class="nm-section-icon"><i class="ti ti-database-export"></i></span>
-                        <span>
-                            <span class="nm-quick-item-title d-block">数据备份</span>
-                            <span class="nm-quick-item-desc d-block">导出数据库与附件</span>
-                        </span>
-                    </a>
+
+    <div class="nm-dash-stats">
+        <a href="/admin/documents" class="nm-dash-stat is-sky">
+            <span class="nm-dash-stat-top">
+                <span class="nm-dash-stat-label">文档总数</span>
+                <span class="nm-dash-stat-icon"><i class="ti ti-file-text"></i></span>
+            </span>
+            <span class="nm-dash-stat-value">{$docCount}</span>
+            <span class="nm-dash-stat-foot">全部已创建文档</span>
+        </a>
+        <a href="/admin/categories" class="nm-dash-stat is-mint">
+            <span class="nm-dash-stat-top">
+                <span class="nm-dash-stat-label">分类总数</span>
+                <span class="nm-dash-stat-icon"><i class="ti ti-folders"></i></span>
+            </span>
+            <span class="nm-dash-stat-value">{$catCount}</span>
+            <span class="nm-dash-stat-foot">含多级子分类</span>
+        </a>
+        <a href="/admin/tags" class="nm-dash-stat is-violet">
+            <span class="nm-dash-stat-top">
+                <span class="nm-dash-stat-label">标签总数</span>
+                <span class="nm-dash-stat-icon"><i class="ti ti-tags"></i></span>
+            </span>
+            <span class="nm-dash-stat-value">{$tagCount}</span>
+            <span class="nm-dash-stat-foot">用于主题聚合与筛选</span>
+        </a>
+        <div class="nm-dash-stat is-amber">
+            <span class="nm-dash-stat-top">
+                <span class="nm-dash-stat-label">累计阅读</span>
+                <span class="nm-dash-stat-icon"><i class="ti ti-eye"></i></span>
+            </span>
+            <span class="nm-dash-stat-value">{$totalViews}</span>
+            <span class="nm-dash-stat-foot">所有文档阅读量合计</span>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-12 col-xl-8">
+            <div class="card h-100">
+                <div class="card-header nm-dash-card-head">
+                    <div>
+                        <h3 class="card-title">最近更新</h3>
+                        <p class="nm-dash-card-sub">按最近编辑时间排序的文档</p>
+                    </div>
+                    <a href="/admin/documents" class="nm-dash-link">全部文档 <i class="ti ti-arrow-right"></i></a>
                 </div>
+                {if $recentDocs}
+                <div class="table-responsive">
+                    <table class="table table-vcenter nm-dash-table">
+                        <thead>
+                            <tr>
+                                <th>文档</th>
+                                <th class="w-1">分类</th>
+                                <th class="w-1">状态</th>
+                                <th class="w-1">可见性</th>
+                                <th class="w-1 text-end">更新时间</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {volist name="recentDocs" id="doc"}
+                            <tr>
+                                <td>
+                                    <a href="/admin/documents/edit/{$doc.id}" class="nm-cell-title">{$doc.title}</a>
+                                    <div class="nm-cell-sub"><i class="ti ti-eye me-1"></i>{$doc.views} 次阅读</div>
+                                </td>
+                                <td class="text-secondary text-nowrap">{$doc.category_name}</td>
+                                <td>
+                                    {if $doc.status == 1}
+                                    <span class="badge bg-green-lt">已发布</span>
+                                    {else /}
+                                    <span class="badge bg-secondary-lt">草稿</span>
+                                    {/if}
+                                </td>
+                                <td>
+                                    <span class="badge {$doc.visibility_class}">{$doc.visibility_label}</span>
+                                </td>
+                                <td class="text-end text-secondary small text-nowrap">{$doc.updated_at}</td>
+                            </tr>
+                            {/volist}
+                        </tbody>
+                    </table>
+                </div>
+                {else /}
+                <div class="card-body">
+                    <div class="nm-empty">
+                        <span class="nm-empty-icon"><i class="ti ti-file-off"></i></span>
+                        <div class="nm-empty-title">暂无文档</div>
+                        <div class="nm-empty-desc">创建第一篇文档后，这里会展示最近的更新记录。</div>
+                        <a href="/admin/documents/create" class="btn btn-primary">
+                            <i class="ti ti-plus me-1"></i>新建文档
+                        </a>
+                    </div>
+                </div>
+                {/if}
             </div>
         </div>
-        <div class="card">
-            <div class="card-header">
-                <h3 class="card-title"><i class="ti ti-server"></i>系统环境</h3>
+        <div class="col-12 col-xl-4">
+            <div class="card mb-3">
+                <div class="card-header nm-dash-card-head">
+                    <div>
+                        <h3 class="card-title">快捷操作</h3>
+                        <p class="nm-dash-card-sub">常用管理入口</p>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="nm-quick-grid">
+                        <a href="/admin/documents/create" class="nm-quick-item">
+                            <span class="nm-section-icon"><i class="ti ti-file-plus"></i></span>
+                            <span>
+                                <span class="nm-quick-item-title d-block">新建文档</span>
+                                <span class="nm-quick-item-desc d-block">编写并发布内容</span>
+                            </span>
+                        </a>
+                        <a href="/admin/categories" class="nm-quick-item">
+                            <span class="nm-section-icon"><i class="ti ti-folder-plus"></i></span>
+                            <span>
+                                <span class="nm-quick-item-title d-block">管理分类</span>
+                                <span class="nm-quick-item-desc d-block">维护多级目录</span>
+                            </span>
+                        </a>
+                        <a href="/admin/attachments" class="nm-quick-item">
+                            <span class="nm-section-icon"><i class="ti ti-paperclip"></i></span>
+                            <span>
+                                <span class="nm-quick-item-title d-block">附件管理</span>
+                                <span class="nm-quick-item-desc d-block">查看与清理文件</span>
+                            </span>
+                        </a>
+                        <a href="/admin/backup" class="nm-quick-item">
+                            <span class="nm-section-icon"><i class="ti ti-database-export"></i></span>
+                            <span>
+                                <span class="nm-quick-item-title d-block">数据备份</span>
+                                <span class="nm-quick-item-desc d-block">导出数据库与附件</span>
+                            </span>
+                        </a>
+                    </div>
+                </div>
             </div>
-            <div class="card-body">
-                <div class="nm-meta-list">
-                    <div class="nm-meta-item">
-                        <div class="nm-meta-label">PHP</div>
-                        <div class="nm-meta-value" title="{$phpVersion}">{$phpVersion}</div>
+            <div class="card">
+                <div class="card-header nm-dash-card-head">
+                    <div>
+                        <h3 class="card-title">系统环境</h3>
+                        <p class="nm-dash-card-sub">运行环境与版本信息</p>
                     </div>
-                    <div class="nm-meta-item">
-                        <div class="nm-meta-label">MySQL</div>
-                        <div class="nm-meta-value" title="{$mysqlVersion}">{$mysqlVersion}</div>
-                    </div>
-                    <div class="nm-meta-item">
-                        <div class="nm-meta-label">ThinkPHP</div>
-                        <div class="nm-meta-value">{$tpVersion}</div>
-                    </div>
-                    <div class="nm-meta-item">
-                        <div class="nm-meta-label">上传限制</div>
-                        <div class="nm-meta-value">{$uploadMax}</div>
-                    </div>
-                    <div class="nm-meta-item">
-                        <div class="nm-meta-label">服务器</div>
-                        <div class="nm-meta-value" title="{$serverSoft}">{$serverSoft}</div>
-                    </div>
-                    <div class="nm-meta-item">
-                        <div class="nm-meta-label">操作系统</div>
-                        <div class="nm-meta-value" title="{$osInfo}">{$osInfo}</div>
-                    </div>
+                </div>
+                <div class="card-body">
+                    <ul class="nm-dash-env">
+                        <li><span class="nm-dash-env-label">PHP</span><span class="nm-dash-env-value" title="{$phpVersion}">{$phpVersion}</span></li>
+                        <li><span class="nm-dash-env-label">MySQL</span><span class="nm-dash-env-value" title="{$mysqlVersion}">{$mysqlVersion}</span></li>
+                        <li><span class="nm-dash-env-label">ThinkPHP</span><span class="nm-dash-env-value">{$tpVersion}</span></li>
+                        <li><span class="nm-dash-env-label">上传限制</span><span class="nm-dash-env-value">{$uploadMax}</span></li>
+                        <li><span class="nm-dash-env-label">服务器</span><span class="nm-dash-env-value" title="{$serverSoft}">{$serverSoft}</span></li>
+                        <li><span class="nm-dash-env-label">操作系统</span><span class="nm-dash-env-value" title="{$osInfo}">{$osInfo}</span></li>
+                    </ul>
                 </div>
             </div>
         </div>

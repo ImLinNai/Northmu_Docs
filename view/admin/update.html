@@ -1,12 +1,37 @@
 {include file="common/header" /}
 
+<div class="nm-update-tips-banner mb-3">
+    <div class="nm-update-tips-head">
+        <span class="nm-update-tips-icon"><i class="ti ti-bulb"></i></span>
+        <span>升级提示</span>
+    </div>
+    <div class="nm-update-tips-grid">
+        <div class="nm-update-tip">
+            <i class="ti ti-check"></i>
+            <span>「立即更新」由服务器自动下载并安装，完成后页面自动刷新。</span>
+        </div>
+        <div class="nm-update-tip">
+            <i class="ti ti-check"></i>
+            <span>升级期间开启维护模式，当前代码自动备份到 <code>data/backups/</code>，失败会自动回滚。</span>
+        </div>
+        <div class="nm-update-tip">
+            <i class="ti ti-check"></i>
+            <span><code>data/</code>、<code>public/uploads/</code> 与数据库不会被覆盖；数据库变更请按更新日志执行。</span>
+        </div>
+        <div class="nm-update-tip">
+            <i class="ti ti-check"></i>
+            <span>服务器不满足自动升级条件时，仍可使用「手动下载」覆盖升级。</span>
+        </div>
+    </div>
+</div>
+
 <div class="row g-3">
     <div class="col-lg-8">
         <div class="card mb-3">
             <div class="card-header">
                 <h3 class="card-title"><i class="ti ti-cloud-download me-1"></i>版本检测</h3>
                 <div class="card-actions">
-                    <span class="badge bg-secondary-lt text-secondary">GitHub 优先 · Gitee 备选</span>
+                    <span class="badge bg-secondary-lt text-secondary">Gitee 主源 · GitHub 备选</span>
                 </div>
             </div>
             <div class="card-body">
@@ -14,40 +39,78 @@
                     <div class="nm-update-icon" id="nmUpdateIcon"><span class="nm-update-spinner"></span></div>
                     <div class="flex-fill min-width-0">
                         <div class="nm-update-version" id="nmUpdateTitle">正在检测更新…</div>
-                        <div class="nm-update-meta" id="nmUpdateMeta">正在通过 GitHub 获取最新发行版，失败时自动切换 Gitee</div>
+                        <div class="nm-update-meta" id="nmUpdateMeta">正在通过 Gitee 获取最新发行版，失败时自动切换 GitHub</div>
                     </div>
                     <span class="nm-update-source d-none" id="nmUpdateSource"></span>
                 </div>
 
+                <div class="nm-update-stats mt-3">
+                    <div class="nm-update-stat">
+                        <div class="nm-update-stat-label">当前版本</div>
+                        <div class="nm-update-stat-value font-monospace">v{$currentVersion}</div>
+                    </div>
+                    <div class="nm-update-stat">
+                        <div class="nm-update-stat-label">最新发行版</div>
+                        <div class="nm-update-stat-value font-monospace" id="nmStatLatest">检测中…</div>
+                    </div>
+                    <div class="nm-update-stat">
+                        <div class="nm-update-stat-label">上次检测</div>
+                        <div class="nm-update-stat-value" id="nmStatChecked">检测中…</div>
+                    </div>
+                </div>
+
                 <div class="btn-list mt-3">
+                    <button type="button" class="btn btn-primary d-none" id="nmUpdateApply">
+                        <i class="ti ti-rocket me-1"></i>立即更新
+                    </button>
+                    <a class="btn btn-outline-secondary d-none" id="nmUpdateDownload" href="#" target="_blank" rel="noopener">
+                        <i class="ti ti-download me-1"></i>手动下载
+                    </a>
                     <button type="button" class="btn btn-outline-primary" id="nmUpdateCheck">
                         <i class="ti ti-refresh me-1"></i>重新检测
                     </button>
-                    <a class="btn btn-primary d-none" id="nmUpdateDownload" href="#" target="_blank" rel="noopener">
-                        <i class="ti ti-download me-1"></i>立即下载
-                    </a>
                     <button type="button" class="btn btn-outline-secondary d-none" id="nmUpdateSkip">
                         <i class="ti ti-history me-1"></i>跳过此版本
                     </button>
                     <a class="btn btn-ghost-secondary" id="nmUpdateRelease" href="{$githubUrl}" target="_blank" rel="noopener">
-                        <i class="ti ti-external-link me-1"></i>打开发行版页面
+                        <i class="ti ti-external-link me-1"></i>查看发行版
                     </a>
                 </div>
+
+                <div class="alert alert-warning mt-3 mb-0 d-none" id="nmUpdateUnavailable"></div>
 
                 <div class="text-secondary small mt-3" id="nmUpdateHint">
                     稍候片刻，检测结果会自动展示在这里。
                 </div>
             </div>
             <div class="card-footer text-secondary small">
-                <i class="ti ti-info-circle me-1"></i>检测顺序：先请求 GitHub Releases API，响应缓慢或失败时自动切换 Gitee；成功结果缓存 10 分钟，点击「重新检测」可立即刷新。
+                <i class="ti ti-info-circle me-1"></i>检测顺序：先请求 Gitee Releases API，失败时自动切换 GitHub；成功结果缓存 10 分钟，点击「重新检测」可立即刷新。
+            </div>
+        </div>
+
+        <div class="card mb-3 d-none" id="nmUpdateProgressCard">
+            <div class="card-header">
+                <h3 class="card-title"><i class="ti ti-rocket me-1"></i>升级进度</h3>
+                <div class="card-actions">
+                    <span class="badge bg-primary-lt" id="nmUpdateProgressPercent">0%</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="progress progress-sm mb-3">
+                    <div class="progress-bar" id="nmUpdateProgressBar" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+                <div class="nm-update-version" id="nmUpdateProgressStage">准备升级…</div>
+                <div class="nm-update-meta" id="nmUpdateProgressMessage">正在启动后台升级进程</div>
+                <div class="alert alert-danger mt-3 mb-0 d-none" id="nmUpdateProgressError"></div>
+                <div class="text-secondary small mt-3" id="nmUpdateProgressHint">升级期间站点进入维护模式，后台仍可访问；完成后页面会自动刷新。</div>
             </div>
         </div>
 
         <div class="card d-none" id="nmUpdateNotesCard">
             <div class="card-header">
-                <h3 class="card-title"><i class="ti ti-file-text me-1"></i>发行版说明</h3>
+                <h3 class="card-title"><i class="ti ti-list-details me-1"></i>更新日志</h3>
                 <div class="card-actions">
-                    <span class="text-secondary small" id="nmUpdateNotesVersion"></span>
+                    <span class="text-secondary small" id="nmUpdateNotesMeta"></span>
                 </div>
             </div>
             <div class="card-body">
@@ -59,7 +122,7 @@
     <div class="col-lg-4">
         <div class="card mb-3">
             <div class="card-header">
-                <h3 class="card-title"><i class="ti ti-info-circle me-1"></i>当前状态</h3>
+                <h3 class="card-title"><i class="ti ti-info-circle me-1"></i>当前版本信息</h3>
             </div>
             <div class="card-body">
                 <div class="nm-meta-list">
@@ -68,43 +131,89 @@
                         <div class="nm-meta-value font-monospace">v{$currentVersion}</div>
                     </div>
                     <div class="nm-meta-item">
+                        <div class="nm-meta-label">最新发行版</div>
+                        <div class="nm-meta-value font-monospace" id="nmLatestVersion">检测中…</div>
+                    </div>
+                    <div class="nm-meta-item">
                         <div class="nm-meta-label">已跳过版本</div>
                         <div class="nm-meta-value font-monospace" id="nmSkippedVersion">{$skippedVersion ?: '无'}</div>
                     </div>
+                    <div class="nm-meta-item">
+                        <div class="nm-meta-label">上次检测</div>
+                        <div class="nm-meta-value" id="nmCheckedAt">—</div>
+                    </div>
                 </div>
                 <div class="nm-meta-item mt-2">
-                    <div class="nm-meta-label">下载方式</div>
-                    <div class="nm-meta-value">发行版直链</div>
+                    <div class="nm-meta-label">升级方式</div>
+                    <div class="nm-meta-value">
+                        {if $autoUpdate.ok}
+                        服务器自动安装（手动下载备选）
+                        {else /}
+                        仅手动下载（自动升级不可用）
+                        {/if}
+                    </div>
                 </div>
             </div>
         </div>
 
         <div class="card mb-3">
             <div class="card-header">
-                <h3 class="card-title"><i class="ti ti-bulb me-1"></i>升级提示</h3>
+                <h3 class="card-title"><i class="ti ti-route me-1"></i>发行版入口</h3>
             </div>
-            <div class="card-body">
-                <ul class="doc-tip-list">
-                    <li><i class="ti ti-check"></i><span>「立即下载」直接获取发行版附件，不在服务器中转。</span></li>
-                    <li><i class="ti ti-check"></i><span>「跳过此版本」仅忽略当前最新版，后续版本仍会正常提示。</span></li>
-                    <li><i class="ti ti-check"></i><span>升级前请备份数据库与 <code>public/uploads/</code>，并按发行版说明执行数据库升级脚本。</span></li>
-                </ul>
+            <div class="card-body d-grid gap-2">
+                <a class="nm-release-btn is-gitee" href="{$giteeUrl}" target="_blank" rel="noopener">
+                    <span class="nm-release-icon"><i class="ti ti-git-merge"></i></span>
+                    <span class="nm-release-text">
+                        <span class="nm-release-name">Gitee Releases</span>
+                        <span class="nm-release-desc">主下载源 · 国内访问更快</span>
+                    </span>
+                    <i class="ti ti-arrow-up-right nm-release-arrow"></i>
+                </a>
+                <a class="nm-release-btn is-github" href="{$githubUrl}" target="_blank" rel="noopener">
+                    <span class="nm-release-icon"><i class="ti ti-git-compare"></i></span>
+                    <span class="nm-release-text">
+                        <span class="nm-release-name">GitHub Releases</span>
+                        <span class="nm-release-desc">备用下载源 · 完整历史版本</span>
+                    </span>
+                    <i class="ti ti-arrow-up-right nm-release-arrow"></i>
+                </a>
             </div>
         </div>
 
-        <div class="card">
+        <div class="card mb-3">
             <div class="card-header">
-                <h3 class="card-title"><i class="ti ti-route me-1"></i>发行版主页</h3>
+                <h3 class="card-title"><i class="ti ti-cloud-download me-1"></i>临时下载目录</h3>
             </div>
-            <div class="card-body d-grid gap-2">
-                <a class="btn btn-outline-secondary btn-sm" href="{$githubUrl}" target="_blank" rel="noopener">
-                    <i class="ti ti-git-compare me-1"></i>GitHub Releases
-                </a>
-                <a class="btn btn-outline-secondary btn-sm" href="{$giteeUrl}" target="_blank" rel="noopener">
-                    <i class="ti ti-git-merge me-1"></i>Gitee Releases
-                </a>
+            <div class="card-body">
+                <div class="nm-dir-list">
+                    <div class="nm-dir-row">
+                        <div class="nm-dir-head"><i class="ti ti-download"></i>升级工作目录</div>
+                        <code class="nm-dir-path">{$updateDir}</code>
+                        <div class="nm-dir-meta">
+                            {if $updateDirReady}
+                            <span class="badge bg-success-lt">可写</span>
+                            {else /}
+                            <span class="badge bg-danger-lt">不可写</span>
+                            {/if}
+                            {if $diskFree}
+                            <span>磁盘剩余 {$diskFree}</span>
+                            {/if}
+                        </div>
+                    </div>
+                    <div class="nm-dir-row">
+                        <div class="nm-dir-head"><i class="ti ti-archive"></i>代码备份目录</div>
+                        <code class="nm-dir-path">{$backupDir}</code>
+                        <div class="nm-dir-meta"><span>升级前自动备份，失败时回滚</span></div>
+                    </div>
+                    <div class="nm-dir-row">
+                        <div class="nm-dir-head"><i class="ti ti-shield-lock"></i>受保护目录</div>
+                        <code class="nm-dir-path">data/ · public/uploads/</code>
+                        <div class="nm-dir-meta"><span>升级不会覆盖站点数据与附件</span></div>
+                    </div>
+                </div>
             </div>
         </div>
+
     </div>
 </div>
 

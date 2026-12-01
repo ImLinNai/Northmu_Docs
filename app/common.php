@@ -11,7 +11,7 @@ use app\support\HomeIcons;
  */
 function app_version(): string
 {
-    return '1.8.0';
+    return '1.9.0';
 }
 
 /**
@@ -1441,17 +1441,12 @@ function geetest_config(): array
     }
     $captchaId = trim((string) ($config['captcha_id'] ?? ''));
     $captchaKey = trim((string) sys_setting('geetest_captcha_key', ''));
-    $product = (string) ($config['product'] ?? 'float');
-    if (!in_array($product, ['float', 'popup'], true)) {
-        $product = 'float';
-    }
     $configured = $captchaId !== '' && $captchaKey !== '';
 
     return [
         'enabled'     => $enabled,
         'captcha_id'  => $captchaId,
         'captcha_key' => $captchaKey,
-        'product'     => $product,
         'configured'  => $configured,
         'ready'       => $enabled && $configured,
     ];
@@ -1466,7 +1461,6 @@ function geetest_client_config(): array
     return [
         'enabled'   => $config['ready'],
         'captchaId' => $config['captcha_id'],
-        'product'   => $config['product'],
     ];
 }
 

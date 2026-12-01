@@ -268,24 +268,18 @@
                         </div>
                         <div class="card-body">
                             <div class="row g-3 align-items-end">
-                                <div class="col-md-4">
-                                    <label class="form-check form-switch">
-                                        <input class="form-check-input" type="checkbox" name="captcha_on" value="1" id="captchaOn" {if $settings.captcha_on == '1'}checked{/if}>
-                                        <span class="form-check-label">启用登录验证码</span>
-                                    </label>
-                                    <div class="form-hint">开启后登录页需要输入图形验证码；若已在「三方服务」启用极验行为验证，将优先使用行为验证并隐藏图形验证码。</div>
-                                </div>
-                                <div class="col-md-4">
+                                <div class="col-md-6">
                                     <label class="form-label" for="failLimit">失败次数上限</label>
                                     <input type="number" class="form-control" id="failLimit" name="login_fail_limit" value="{$settings.login_fail_limit}" min="1" max="50" step="1">
                                     <div class="form-hint">连续失败达到上限后锁定登录。</div>
                                 </div>
-                                <div class="col-md-4">
+                                <div class="col-md-6">
                                     <label class="form-label" for="lockMinutes">锁定时长（分钟）</label>
                                     <input type="number" class="form-control" id="lockMinutes" name="login_lock_minutes" value="{$settings.login_lock_minutes}" min="1" max="1440" step="1">
                                     <div class="form-hint">锁定期间即使密码正确也无法登录。</div>
                                 </div>
                             </div>
+                            <div class="form-hint mt-3">登录图形验证码已移至「三方服务 → 图形验证码」，启用极验行为验证后将优先使用行为验证。</div>
                         </div>
                     </div>
 
